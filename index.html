@@ -1,0 +1,612 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Artra · Chrome Extension Redesign v2</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/tabler-icons.min.css"/>
+<style>
+:root{
+  --ink:#0f0e0d;
+  --ink2:#1c1b18;
+  --ink3:#252320;
+  --ink4:#2e2c28;
+  --tan:#c9a97a;
+  --tan2:#e8d5b7;
+  --tan3:#f5ede0;
+  --text:#f0ece4;
+  --text2:#b8b2a8;
+  --text3:#7a7468;
+  --text4:#4a4640;
+  --success:#2ea878;
+  --border:#2a2722;
+  --border2:#332f2a;
+  --canvas:#faf8f4;
+  --canvasbg:#f3ede4;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:var(--canvasbg);font-family:'Inter',sans-serif;-webkit-font-smoothing:antialiased;min-height:100vh;}
+button{font-family:inherit;background:none;border:0;cursor:pointer;color:inherit;}
+input{font-family:inherit;border:0;outline:0;background:transparent;color:inherit;}
+
+.page{max-width:1180px;margin:0 auto;padding:48px 32px 80px;}
+.page-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:52px;}
+.brand{display:flex;align-items:center;gap:10px;}
+.brandmark{width:34px;height:34px;border-radius:9px;background:var(--ink);display:grid;place-items:center;}
+.brandmark span{font-family:'Instrument Serif',serif;font-size:22px;color:var(--tan);line-height:1;}
+.brandtext strong{font-size:14px;font-weight:600;color:#1a1816;}
+.brandtext small{display:block;font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:#8a8478;}
+.interactive-pill{display:inline-flex;align-items:center;gap:6px;font-size:11px;background:#fff;border:1px solid #e0d8cc;padding:6px 12px;border-radius:999px;color:#6a6460;}
+.interactive-pill i{color:var(--tan);font-size:14px;}
+
+.layout{display:grid;grid-template-columns:1fr 400px;gap:64px;align-items:start;}
+.left-col{}
+.display-headline{font-family:'Instrument Serif',serif;font-size:52px;line-height:1.05;letter-spacing:-.02em;color:#1a1816;}
+.display-headline em{font-style:italic;color:var(--tan);}
+.lede{margin-top:16px;font-size:14.5px;line-height:1.6;color:#6a6460;max-width:500px;}
+
+.specs-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:28px;max-width:520px;}
+.spec-card{background:#fff;border:1px solid #e0d8cc;border-radius:12px;padding:14px;}
+.spec-card .sk{font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:#8a8478;}
+.spec-card .sv{margin-top:5px;font-size:13px;line-height:1.4;color:#2a2420;}
+.swatches{display:flex;gap:5px;margin-top:8px;}
+.swatch{width:18px;height:18px;border-radius:5px;border:1px solid rgba(0,0,0,.08);}
+
+.screen-list{margin-top:28px;max-width:520px;}
+.screen-list-title{font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:#8a8478;margin-bottom:10px;}
+.sl-item{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid #ede7de;}
+.sl-item:last-child{border-bottom:0;}
+.sl-num{font-size:11px;font-weight:600;color:var(--tan);min-width:24px;}
+.sl-name{font-size:13px;font-weight:500;color:#1a1816;}
+.sl-desc{font-size:11px;color:#8a8478;margin-top:1px;}
+
+/* Stage */
+.stage{position:sticky;top:28px;display:flex;flex-direction:column;align-items:center;gap:14px;}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;max-width:400px;}
+.tab-btn{font-size:11px;padding:5px 12px;border-radius:999px;border:1px solid #ddd8ce;background:#fff;color:#6a6460;transition:all .15s;}
+.tab-btn:hover{border-color:var(--tan);color:var(--tan);}
+.tab-btn.active{background:var(--ink);color:#fff;border-color:var(--ink);}
+
+/* Popup */
+.popup{width:380px;height:600px;border-radius:20px;background:var(--ink2);border:1px solid var(--border2);display:flex;flex-direction:column;overflow:hidden;box-shadow:0 40px 80px -20px rgba(10,8,6,.55),0 16px 32px -12px rgba(10,8,6,.35);}
+.topbar{background:var(--ink);padding:12px 16px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--border);flex-shrink:0;}
+.tb-left{display:flex;align-items:center;gap:9px;}
+.tb-mark{width:30px;height:30px;border-radius:8px;background:var(--tan);display:grid;place-items:center;}
+.tb-mark span{font-family:'Instrument Serif',serif;font-size:19px;color:var(--ink);line-height:1;}
+.tb-title{font-size:13.5px;font-weight:600;color:var(--text);letter-spacing:-.01em;}
+.tb-sub{font-size:10px;color:var(--text3);}
+.tb-credits{display:inline-flex;align-items:center;gap:5px;background:rgba(255,255,255,.07);border:1px solid var(--border2);padding:5px 10px;border-radius:999px;font-size:11px;color:var(--tan);}
+.tb-credits i{font-size:13px;}
+
+.screen-host{flex:1;overflow:hidden;position:relative;}
+.screen{position:absolute;inset:0;overflow-y:auto;display:none;scrollbar-width:thin;scrollbar-color:var(--border2) transparent;}
+.screen.active{display:block;}
+.screen::-webkit-scrollbar{width:3px;}
+.screen::-webkit-scrollbar-track{background:transparent;}
+.screen::-webkit-scrollbar-thumb{background:var(--border2);border-radius:4px;}
+
+.bottomnav{background:var(--ink);border-top:1px solid var(--border);display:flex;padding:8px 4px 10px;flex-shrink:0;}
+.nb{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;padding:4px 0;border-radius:8px;transition:all .12s;}
+.nb i{font-size:20px;color:var(--text4);}
+.nb span{font-size:9.5px;color:var(--text4);font-weight:500;}
+.nb.active i{color:var(--tan);}
+.nb.active span{color:var(--tan);}
+
+/* Shared */
+.px{padding-left:16px;padding-right:16px;}
+.eyebrow{font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--text3);display:inline-flex;align-items:center;gap:5px;}
+.section-title{font-family:'Instrument Serif',serif;font-size:22px;color:var(--text);line-height:1;}
+.divider{height:1px;background:var(--border);margin:0;}
+.tag{display:inline-flex;align-items:center;font-size:10px;padding:2px 8px;border-radius:999px;background:var(--ink3);color:var(--text3);border:1px solid var(--border2);}
+.tag.green{background:rgba(46,168,120,.12);color:var(--success);border-color:rgba(46,168,120,.2);}
+.tag.amber{background:rgba(201,169,122,.12);color:var(--tan);border-color:rgba(201,169,122,.2);}
+
+.btn-tan{display:inline-flex;align-items:center;gap:5px;background:var(--tan);color:var(--ink);font-size:11.5px;font-weight:500;padding:7px 12px;border-radius:8px;transition:opacity .12s;}
+.btn-tan:hover{opacity:.88;}
+.btn-ink{display:inline-flex;align-items:center;gap:5px;background:var(--ink4);color:var(--text);font-size:11.5px;font-weight:500;padding:7px 12px;border-radius:8px;border:1px solid var(--border2);transition:background .12s;}
+.btn-ink:hover{background:var(--ink3);}
+.btn-ghost{display:inline-flex;align-items:center;gap:5px;background:transparent;color:var(--text2);font-size:11.5px;font-weight:500;padding:7px 12px;border-radius:8px;border:1px solid var(--border2);transition:background .12s;}
+.btn-ghost:hover{background:var(--ink3);}
+
+/* Avatar */
+.av{border-radius:999px;display:grid;place-items:center;font-weight:600;flex-shrink:0;}
+.av-lg{width:46px;height:46px;font-size:16px;}
+.av-md{width:34px;height:34px;font-size:12px;}
+.av-sm{width:28px;height:28px;font-size:10px;}
+.av-teal{background:rgba(46,168,120,.18);color:#2ea878;}
+.av-purple{background:rgba(130,100,220,.18);color:#9b76e8;}
+.av-amber{background:rgba(201,169,122,.18);color:var(--tan);}
+.av-coral{background:rgba(210,90,60,.18);color:#d85a3c;}
+.av-blue{background:rgba(80,140,220,.18);color:#5a9be8;}
+
+/* Contact card */
+.contact-row{background:var(--ink3);border:1px solid var(--border2);border-radius:11px;padding:12px 14px;margin-bottom:8px;cursor:pointer;transition:border-color .12s;}
+.contact-row:hover{border-color:rgba(201,169,122,.35);}
+.cr-head{display:flex;align-items:center;justify-content:space-between;}
+.cr-label{display:flex;align-items:center;gap:7px;font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:.05em;}
+.cr-iconbox{width:24px;height:24px;display:grid;place-items:center;border-radius:6px;background:var(--ink4);}
+.cr-iconbox i{font-size:14px;color:var(--tan);}
+.cr-body{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:9px;}
+.cr-val{font-size:12.5px;color:var(--text);letter-spacing:.02em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-variant-numeric:tabular-nums;}
+
+/* Search */
+.search-bar{display:flex;align-items:center;gap:8px;background:var(--ink3);border:1px solid var(--border2);border-radius:11px;padding:9px 13px;transition:border-color .15s;}
+.search-bar:focus-within{border-color:rgba(201,169,122,.5);}
+.search-bar input{flex:1;font-size:13px;color:var(--text);}
+.search-bar input::placeholder{color:var(--text4);}
+.search-bar i{font-size:16px;color:var(--text4);}
+
+/* Result row */
+.result-row{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:10px;cursor:pointer;transition:background .1s;}
+.result-row:hover{background:var(--ink3);}
+.result-name{font-size:13px;font-weight:500;color:var(--text);line-height:1.2;}
+.result-role{font-size:11px;color:var(--text3);margin-top:1px;}
+.verified{font-size:9.5px;color:var(--success);font-weight:600;letter-spacing:.04em;}
+
+/* List card */
+.list-card{background:var(--ink3);border:1px solid var(--border2);border-radius:11px;padding:13px 14px;display:flex;align-items:center;gap:12px;margin-bottom:7px;cursor:pointer;transition:border-color .12s;}
+.list-card:hover{border-color:rgba(201,169,122,.3);}
+.list-bar{width:4px;height:38px;border-radius:999px;flex-shrink:0;}
+.list-name{font-size:13px;font-weight:500;color:var(--text);line-height:1.2;}
+.list-meta{font-size:11px;color:var(--text3);margin-top:2px;}
+
+/* Stat */
+.stat-card{background:var(--ink3);border:1px solid var(--border2);border-radius:10px;padding:11px 13px;}
+.stat-k{font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--text3);}
+.stat-v{font-family:'Instrument Serif',serif;font-size:26px;color:var(--text);line-height:1;margin-top:3px;}
+
+/* Event */
+.event-row{display:flex;align-items:flex-start;gap:12px;padding:10px 0;border-bottom:1px solid var(--border);}
+.event-row:last-child{border-bottom:0;}
+.event-dot{width:7px;height:7px;border-radius:999px;background:var(--tan);flex-shrink:0;margin-top:5px;}
+
+/* Account */
+.account-row{width:100%;display:flex;align-items:center;gap:12px;padding:11px 10px;border-radius:10px;text-align:left;transition:background .1s;}
+.account-row:hover{background:var(--ink3);}
+.acr-ico{width:30px;height:30px;display:grid;place-items:center;border-radius:8px;background:var(--ink3);flex-shrink:0;}
+.acr-ico i{font-size:16px;color:var(--text3);}
+
+/* Progress */
+.progress-bar{height:5px;background:var(--ink4);border-radius:999px;overflow:hidden;margin-top:8px;}
+.progress-fill{height:100%;background:var(--tan);border-radius:999px;}
+
+/* Tone pills */
+.tone-pills{display:flex;gap:6px;flex-wrap:wrap;}
+.tone-pill{font-size:10.5px;padding:4px 10px;border-radius:999px;background:var(--ink3);border:1px solid var(--border2);color:var(--text3);cursor:pointer;transition:all .12s;}
+.tone-pill:hover{border-color:var(--tan);color:var(--tan);}
+.tone-pill.active{background:rgba(201,169,122,.15);border-color:var(--tan);color:var(--tan);}
+
+/* Email compose box */
+.email-box{background:var(--ink);border:1px solid var(--border2);border-radius:11px;padding:14px;}
+.email-subject-label{font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--text4);margin-bottom:3px;}
+.email-subject{font-size:13px;font-weight:500;color:var(--text);margin-bottom:10px;line-height:1.3;}
+.email-body{font-size:12.5px;color:var(--text2);line-height:1.7;}
+
+/* Integrate row */
+.integ-row{background:var(--ink3);border:1px solid var(--border2);border-radius:10px;padding:11px 14px;display:flex;align-items:center;justify-content:space-between;margin-bottom:7px;}
+.integ-name{display:flex;align-items:center;gap:9px;font-size:13px;font-weight:500;color:var(--text);}
+.integ-name i{font-size:17px;color:var(--text3);}
+.badge-connected{background:rgba(46,168,120,.12);color:var(--success);border:1px solid rgba(46,168,120,.2);font-size:10.5px;padding:3px 9px;border-radius:999px;font-weight:500;}
+.badge-connect{background:var(--ink4);color:var(--text3);border:1px solid var(--border2);font-size:10.5px;padding:3px 9px;border-radius:999px;cursor:pointer;}
+.badge-connect:hover{border-color:var(--tan);color:var(--tan);}
+
+.hint-text{font-size:11px;color:var(--text3);text-align:center;max-width:380px;line-height:1.5;}
+</style>
+</head>
+<body>
+
+<div class="page">
+  <div class="page-header">
+    <div class="brand">
+      <div class="brandmark"><span>A</span></div>
+      <div class="brandtext">
+        <small>Redesign · v2.0</small>
+        <strong>Artra · Chrome Extension</strong>
+      </div>
+    </div>
+    <div class="interactive-pill"><i class="ti ti-sparkles"></i> Fully interactive prototype</div>
+  </div>
+
+  <div class="layout">
+    <!-- LEFT -->
+    <div class="left-col">
+      <h1 class="display-headline">Sales prospecting,<br/><em>refined.</em></h1>
+      <p class="lede">A modern, dark-first redesign of the Artra popup. Black ink, tan accents — built for fast contact reveals, clean lists, and every function within two clicks.</p>
+
+      <div class="specs-grid">
+        <div class="spec-card">
+          <div class="sk">Palette</div>
+          <div class="sv">Black + Tan accent. Single green for verified states.</div>
+          <div class="swatches">
+            <div class="swatch" style="background:#0f0e0d;"></div>
+            <div class="swatch" style="background:#1c1b18;"></div>
+            <div class="swatch" style="background:#c9a97a;"></div>
+            <div class="swatch" style="background:#e8d5b7;"></div>
+            <div class="swatch" style="background:#2ea878;"></div>
+          </div>
+        </div>
+        <div class="spec-card">
+          <div class="sk">Typography</div>
+          <div class="sv" style="font-family:'Instrument Serif',serif;font-size:17px;line-height:1.2;">Instrument Serif</div>
+          <div class="sv" style="font-size:12px;color:#8a8478;margin-top:2px;">+ Inter for UI labels</div>
+        </div>
+        <div class="spec-card">
+          <div class="sk">Popup size</div>
+          <div class="sv" style="font-size:20px;font-weight:600;">380 × 600<span style="font-size:12px;font-weight:400;color:#8a8478;">px</span></div>
+        </div>
+        <div class="spec-card">
+          <div class="sk">Radius / spacing</div>
+          <div class="sv">10–12px radii. 16px gutters. Material-influenced, not Material-cloned.</div>
+        </div>
+      </div>
+
+      <div class="screen-list">
+        <div class="screen-list-title">Screens included</div>
+        <div class="sl-item">
+          <div class="sl-num">01</div>
+          <div><div class="sl-name">Profile Reveal</div><div class="sl-desc">Auto-detected LinkedIn contact · email + phone reveal</div></div>
+        </div>
+        <div class="sl-item">
+          <div class="sl-num">02</div>
+          <div><div class="sl-name">Contact Search</div><div class="sl-desc">500M+ B2B contacts with filters and intent signals</div></div>
+        </div>
+        <div class="sl-item">
+          <div class="sl-num">03</div>
+          <div><div class="sl-name">Saved Lists</div><div class="sl-desc">Organized prospect lists with bulk CRM export</div></div>
+        </div>
+        <div class="sl-item">
+          <div class="sl-num">04</div>
+          <div><div class="sl-name">AI Compose</div><div class="sl-desc">Context-aware email drafting with tone controls</div></div>
+        </div>
+        <div class="sl-item">
+          <div class="sl-num">05</div>
+          <div><div class="sl-name">Settings & Account</div><div class="sl-desc">Plan, credits, integrations, and preferences</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- RIGHT: STAGE -->
+    <div class="stage">
+      <div class="tabs" id="tabs"></div>
+
+      <div class="popup">
+        <!-- TOPBAR -->
+        <div class="topbar">
+          <div class="tb-left">
+            <div class="tb-mark"><span>A</span></div>
+            <div>
+              <div class="tb-title">ARTRA</div>
+              <div class="tb-sub">B2B Intelligence</div>
+            </div>
+          </div>
+          <div class="tb-credits"><i class="ti ti-bolt"></i> 847 credits</div>
+        </div>
+
+        <div class="screen-host">
+
+          <!-- SCREEN 1: PROFILE -->
+          <section class="screen active" data-screen="profile">
+            <div class="px" style="padding-top:16px;padding-bottom:12px;">
+              <div class="eyebrow"><i class="ti ti-brand-linkedin" style="font-size:13px;"></i> Detected on LinkedIn</div>
+              <div style="display:flex;align-items:flex-start;gap:12px;margin-top:10px;">
+                <div class="av av-lg av-teal">MR</div>
+                <div style="flex:1;min-width:0;">
+                  <div style="font-size:15.5px;font-weight:600;color:var(--text);line-height:1.2;">Maya Reyes</div>
+                  <div style="font-size:12px;color:var(--text2);margin-top:2px;">VP of Revenue Operations</div>
+                  <div style="font-size:11px;color:var(--text3);display:flex;align-items:center;gap:8px;margin-top:4px;">
+                    <span style="display:flex;align-items:center;gap:3px;"><i class="ti ti-building" style="font-size:12px;"></i> Lumen Forge</span>
+                    <span style="display:flex;align-items:center;gap:3px;"><i class="ti ti-map-pin" style="font-size:12px;"></i> Austin, TX</span>
+                  </div>
+                  <div style="display:flex;gap:5px;margin-top:7px;">
+                    <span class="tag green">Series B</span>
+                    <span class="tag amber">Hiring</span>
+                    <span class="tag">450 emp</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="divider"></div>
+            <div class="px" style="padding-top:13px;padding-bottom:8px;">
+              <div class="contact-row" id="email-row">
+                <div class="cr-head">
+                  <div class="cr-label"><span class="cr-iconbox"><i class="ti ti-mail"></i></span> Work email</div>
+                  <span id="email-conf" style="display:none;font-size:10px;color:var(--success);font-weight:500;">96% confidence</span>
+                </div>
+                <div class="cr-body">
+                  <div class="cr-val" id="email-val">•••••••••@lumenforge.com</div>
+                  <button class="btn-tan" id="email-btn" onclick="revealEmail()"><i class="ti ti-eye" style="font-size:13px;"></i> Reveal · 1 cr</button>
+                </div>
+              </div>
+              <div class="contact-row" id="phone-row">
+                <div class="cr-head">
+                  <div class="cr-label"><span class="cr-iconbox"><i class="ti ti-phone"></i></span> Mobile phone</div>
+                  <span id="phone-conf" style="display:none;font-size:10px;color:var(--success);font-weight:500;">88% confidence</span>
+                </div>
+                <div class="cr-body">
+                  <div class="cr-val" id="phone-val">•••••••••• verified</div>
+                  <button class="btn-ink" id="phone-btn" onclick="revealPhone()"><i class="ti ti-eye" style="font-size:13px;"></i> Reveal · 2 cr</button>
+                </div>
+              </div>
+            </div>
+            <div class="px" style="padding-bottom:16px;">
+              <div style="background:var(--ink3);border:1px solid var(--border2);border-radius:11px;padding:12px;">
+                <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:9px;">
+                  <div style="font-size:11px;color:var(--success);display:flex;align-items:center;gap:5px;font-weight:500;"><i class="ti ti-shield-check" style="font-size:14px;"></i> Verified within 7 days</div>
+                  <button style="font-size:11px;color:var(--text3);display:inline-flex;align-items:center;gap:2px;">Source <i class="ti ti-arrow-up-right" style="font-size:12px;"></i></button>
+                </div>
+                <div style="display:flex;gap:7px;">
+                  <button class="btn-tan" style="flex:1;justify-content:center;"><i class="ti ti-bookmark-plus" style="font-size:14px;"></i> Save to list</button>
+                  <button class="btn-ghost" style="flex:1;justify-content:center;"><i class="ti ti-send" style="font-size:14px;"></i> Sequence</button>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- SCREEN 2: SEARCH -->
+          <section class="screen" data-screen="search">
+            <div class="px" style="padding-top:16px;padding-bottom:10px;">
+              <div class="section-title">Find anyone.</div>
+              <div style="font-size:12px;color:var(--text3);margin-top:4px;">Search 500M+ B2B contacts by name, title, or company.</div>
+            </div>
+            <div class="px" style="padding-bottom:10px;">
+              <div class="search-bar">
+                <i class="ti ti-search"></i>
+                <input value="vp revops fintech" placeholder="Try: Head of Sales at Stripe" />
+                <i class="ti ti-adjustments-horizontal" style="cursor:pointer;"></i>
+              </div>
+              <div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap;">
+                <span class="tag amber" style="cursor:pointer;">Title: VP+</span>
+                <span class="tag amber" style="cursor:pointer;">Fintech</span>
+                <span class="tag amber" style="cursor:pointer;">US only</span>
+                <span class="tag" style="cursor:pointer;"><i class="ti ti-plus" style="font-size:11px;"></i> Filter</span>
+              </div>
+            </div>
+            <div class="px" style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;">
+              <span class="eyebrow">4 of 1,284 results</span>
+              <button style="font-size:11px;color:var(--tan);display:inline-flex;align-items:center;gap:2px;font-weight:500;">Export <i class="ti ti-chevron-right" style="font-size:12px;"></i></button>
+            </div>
+            <div style="padding:2px 8px 14px;" id="search-results"></div>
+          </section>
+
+          <!-- SCREEN 3: LISTS -->
+          <section class="screen" data-screen="lists">
+            <div class="px" style="padding-top:16px;padding-bottom:12px;display:flex;align-items:flex-end;justify-content:space-between;">
+              <div>
+                <div class="section-title">Lists</div>
+                <div style="font-size:12px;color:var(--text3);margin-top:4px;">4 active · 253 contacts</div>
+              </div>
+              <button class="btn-tan" style="font-size:11px;padding:6px 11px;"><i class="ti ti-plus" style="font-size:13px;"></i> New list</button>
+            </div>
+            <div style="padding:0 12px 8px;" id="lists-container"></div>
+            <div class="px" style="padding-bottom:16px;">
+              <div style="background:var(--ink);border:1px solid var(--border2);border-radius:11px;padding:12px;">
+                <div style="font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--tan);margin-bottom:4px;">Tip</div>
+                <div style="font-size:12.5px;color:var(--text2);line-height:1.5;">Push any list to your CRM or sequence with one click — no CSV juggling.</div>
+                <button class="btn-ghost" style="margin-top:10px;font-size:11.5px;"><i class="ti ti-file-export" style="font-size:14px;"></i> Bulk export all</button>
+              </div>
+            </div>
+          </section>
+
+          <!-- SCREEN 4: AI COMPOSE -->
+          <section class="screen" data-screen="compose">
+            <div class="px" style="padding-top:16px;padding-bottom:12px;">
+              <div style="display:flex;align-items:center;gap:7px;margin-bottom:10px;">
+                <div style="width:28px;height:28px;border-radius:8px;background:rgba(201,169,122,.15);border:1px solid rgba(201,169,122,.25);display:grid;place-items:center;">
+                  <i class="ti ti-sparkles" style="font-size:15px;color:var(--tan);"></i>
+                </div>
+                <div class="section-title">AI Compose</div>
+              </div>
+              <div style="display:flex;align-items:center;gap:9px;background:var(--ink3);border:1px solid var(--border2);border-radius:10px;padding:10px 12px;margin-bottom:12px;">
+                <div class="av av-sm av-teal">MR</div>
+                <div>
+                  <div style="font-size:12.5px;font-weight:500;color:var(--text);">Maya Reyes</div>
+                  <div style="font-size:11px;color:var(--text3);">VP RevOps · Lumen Forge</div>
+                </div>
+                <i class="ti ti-chevron-down" style="font-size:14px;color:var(--text3);margin-left:auto;"></i>
+              </div>
+              <div style="font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--text3);margin-bottom:7px;">Tone</div>
+              <div class="tone-pills" id="tone-pills">
+                <div class="tone-pill active" onclick="selectTone(this)">Professional</div>
+                <div class="tone-pill" onclick="selectTone(this)">Casual</div>
+                <div class="tone-pill" onclick="selectTone(this)">Direct</div>
+                <div class="tone-pill" onclick="selectTone(this)">Friendly</div>
+              </div>
+            </div>
+            <div class="px" style="padding-bottom:14px;">
+              <div class="email-box">
+                <div class="email-subject-label">Subject</div>
+                <div class="email-subject">Quick question about Lumen Forge's growth stack</div>
+                <div style="height:1px;background:var(--border2);margin-bottom:11px;"></div>
+                <div class="email-body">Hi Maya,<br><br>Noticed Lumen Forge just closed your Series B — congrats on the milestone.<br><br>We help VP-level RevOps teams at similar-stage companies cut prospecting time by 60%.<br><br>Worth a 15-min call this week?</div>
+              </div>
+              <div style="display:flex;gap:7px;margin-top:10px;">
+                <button class="btn-ghost" style="flex:1;justify-content:center;font-size:11.5px;"><i class="ti ti-refresh" style="font-size:14px;"></i> Regenerate</button>
+                <button class="btn-ghost" style="flex:1;justify-content:center;font-size:11.5px;" onclick="copyEmail(this)"><i class="ti ti-copy" style="font-size:14px;"></i> Copy</button>
+                <button class="btn-tan" style="flex:1;justify-content:center;font-size:11.5px;"><i class="ti ti-send" style="font-size:14px;"></i> Send</button>
+              </div>
+            </div>
+          </section>
+
+          <!-- SCREEN 5: SETTINGS -->
+          <section class="screen" data-screen="settings">
+            <div class="px" style="padding-top:16px;padding-bottom:12px;">
+              <div style="display:flex;align-items:center;gap:12px;background:var(--ink3);border:1px solid var(--border2);border-radius:12px;padding:12px 14px;margin-bottom:14px;">
+                <div class="av av-lg av-amber">CR</div>
+                <div style="flex:1;">
+                  <div style="font-size:14px;font-weight:600;color:var(--text);">Conner Renfro</div>
+                  <div style="font-size:11px;color:var(--text3);margin-top:2px;">conner@getartra.com</div>
+                </div>
+                <i class="ti ti-external-link" style="font-size:16px;color:var(--text4);"></i>
+              </div>
+              <div style="background:var(--ink3);border:1px solid rgba(201,169,122,.25);border-radius:12px;padding:13px 14px;margin-bottom:14px;">
+                <div style="font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--text3);margin-bottom:5px;">Current plan</div>
+                <div style="display:flex;align-items:center;justify-content:space-between;">
+                  <div style="font-family:'Instrument Serif',serif;font-size:20px;color:var(--text);">Professional+</div>
+                  <div style="font-size:11px;color:var(--tan);display:flex;align-items:center;gap:4px;"><i class="ti ti-bolt" style="font-size:13px;"></i> 847 credits</div>
+                </div>
+                <div style="margin-top:10px;">
+                  <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--text3);margin-bottom:4px;"><span>Enrichment credits</span><span>847 / 5,000</span></div>
+                  <div class="progress-bar"><div class="progress-fill" style="width:17%;"></div></div>
+                  <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--text3);margin-top:8px;margin-bottom:4px;"><span>AI tokens</span><span>342K / 1M</span></div>
+                  <div class="progress-bar"><div class="progress-fill" style="width:34%;"></div></div>
+                </div>
+                <button class="btn-tan" style="width:100%;justify-content:center;margin-top:12px;font-size:12.5px;padding:9px;">Upgrade Plan</button>
+              </div>
+              <div style="font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--text3);margin-bottom:9px;">Integrations</div>
+              <div class="integ-row">
+                <div class="integ-name"><i class="ti ti-cloud-upload"></i> Salesforce</div>
+                <span class="badge-connected">Connected</span>
+              </div>
+              <div class="integ-row">
+                <div class="integ-name"><i class="ti ti-brand-hipchat"></i> HubSpot</div>
+                <span class="badge-connected">Connected</span>
+              </div>
+              <div class="integ-row">
+                <div class="integ-name"><i class="ti ti-mail-forward"></i> Gmail</div>
+                <span class="badge-connect" onclick="this.textContent='Connecting…'">Connect</span>
+              </div>
+              <div class="integ-row" style="margin-bottom:16px;">
+                <div class="integ-name"><i class="ti ti-brand-slack"></i> Slack</div>
+                <span class="badge-connect">Connect</span>
+              </div>
+            </div>
+          </section>
+
+        </div><!-- screen-host -->
+
+        <!-- BOTTOM NAV -->
+        <div class="bottomnav" id="bottomnav"></div>
+      </div>
+
+      <div class="hint-text">Click the screen tabs above or the bottom nav to explore all 5 screens.</div>
+    </div>
+  </div>
+</div>
+
+<script>
+const screens = [
+  { id:"profile",  label:"Profile reveal", icon:"ti-user",        nav:"Profile"  },
+  { id:"search",   label:"Contact search", icon:"ti-search",      nav:"Search"   },
+  { id:"lists",    label:"Saved lists",    icon:"ti-bookmark",    nav:"Lists"    },
+  { id:"compose",  label:"AI Compose",     icon:"ti-mail",        nav:"Compose"  },
+  { id:"settings", label:"Settings",       icon:"ti-settings",    nav:"Settings" },
+];
+
+// Build tabs
+const tabsEl = document.getElementById("tabs");
+screens.forEach(s=>{
+  const b = document.createElement("button");
+  b.className = "tab-btn";
+  b.dataset.target = s.id;
+  b.textContent = s.label;
+  b.onclick = () => show(s.id);
+  tabsEl.appendChild(b);
+});
+
+// Build bottom nav
+const navEl = document.getElementById("bottomnav");
+screens.forEach(s=>{
+  const b = document.createElement("button");
+  b.className = "nb";
+  b.dataset.target = s.id;
+  b.innerHTML = `<i class="ti ${s.icon}"></i><span>${s.nav}</span>`;
+  b.onclick = () => show(s.id);
+  navEl.appendChild(b);
+});
+
+function show(id){
+  document.querySelectorAll(".screen").forEach(el=>el.classList.toggle("active", el.dataset.screen===id));
+  document.querySelectorAll(".tab-btn").forEach(el=>el.classList.toggle("active", el.dataset.target===id));
+  document.querySelectorAll(".nb").forEach(el=>el.classList.toggle("active", el.dataset.target===id));
+}
+
+// Reveal email
+let emailRevealed = false;
+function revealEmail(){
+  if(!emailRevealed){
+    emailRevealed = true;
+    document.getElementById("email-val").textContent = "maya.reyes@lumenforge.com";
+    document.getElementById("email-conf").style.display = "inline";
+    const btn = document.getElementById("email-btn");
+    btn.innerHTML = '<i class="ti ti-copy" style="font-size:13px;"></i> Copy';
+    btn.onclick = function(){
+      navigator.clipboard?.writeText("maya.reyes@lumenforge.com");
+      this.innerHTML = '<i class="ti ti-check" style="font-size:13px;"></i> Copied!';
+      setTimeout(()=>{ this.innerHTML = '<i class="ti ti-copy" style="font-size:13px;"></i> Copy'; }, 1500);
+    };
+  }
+}
+// Reveal phone
+let phoneRevealed = false;
+function revealPhone(){
+  if(!phoneRevealed){
+    phoneRevealed = true;
+    document.getElementById("phone-val").textContent = "+1 (512) 408-2231";
+    document.getElementById("phone-conf").style.display = "inline";
+    const btn = document.getElementById("phone-btn");
+    btn.className = "btn-tan";
+    btn.innerHTML = '<i class="ti ti-copy" style="font-size:13px;"></i> Copy';
+    btn.onclick = function(){
+      navigator.clipboard?.writeText("+1 (512) 408-2231");
+      this.innerHTML = '<i class="ti ti-check" style="font-size:13px;"></i> Copied!';
+      setTimeout(()=>{ this.innerHTML = '<i class="ti ti-copy" style="font-size:13px;"></i> Copy'; }, 1500);
+    };
+  }
+}
+
+// Tone pills
+function selectTone(el){
+  document.querySelectorAll(".tone-pill").forEach(p=>p.classList.remove("active"));
+  el.classList.add("active");
+}
+
+// Copy email
+function copyEmail(btn){
+  btn.innerHTML = '<i class="ti ti-check" style="font-size:14px;"></i> Copied!';
+  setTimeout(()=>{ btn.innerHTML = '<i class="ti ti-copy" style="font-size:14px;"></i> Copy'; }, 1500);
+}
+
+// Search results
+const results = [
+  { initials:"DP", cls:"av-teal",   name:"Devon Park",     role:"Head of Sales",    co:"Northwind Labs",  verified:true },
+  { initials:"PA", cls:"av-purple", name:"Priya Anand",    role:"Director, RevOps", co:"Helio Robotics",  verified:true },
+  { initials:"KW", cls:"av-blue",   name:"Kenji Watanabe", role:"VP Marketing",     co:"Mercer & Co",     verified:false },
+  { initials:"SB", cls:"av-coral",  name:"Sara Bloom",     role:"Founder & CEO",    co:"Bloom & Vine",    verified:true },
+];
+document.getElementById("search-results").innerHTML = results.map(r=>`
+  <div class="result-row">
+    <div class="av av-sm ${r.cls}">${r.initials}</div>
+    <div style="flex:1;min-width:0;">
+      <div class="result-name">${r.name}</div>
+      <div class="result-role">${r.role} · ${r.co}</div>
+    </div>
+    ${r.verified ? '<span class="verified">VERIFIED</span>' : ''}
+    <i class="ti ti-chevron-right" style="font-size:14px;color:var(--text4);"></i>
+  </div>
+`).join("");
+
+// Lists
+const lists = [
+  { name:"Series B SaaS — Q2",      count:48,  color:"var(--tan)",     status:"Active" },
+  { name:"RevOps Decision Makers",   count:23,  color:"#9b76e8",        status:"Active" },
+  { name:"Healthcare VPs",           count:61,  color:"var(--success)", status:"Paused" },
+  { name:"Warm Leads — Outbound",    count:17,  color:"#5a9be8",        status:"Active" },
+];
+document.getElementById("lists-container").innerHTML = lists.map(l=>`
+  <div class="list-card">
+    <div class="list-bar" style="background:${l.color};"></div>
+    <div style="flex:1;min-width:0;">
+      <div class="list-name">${l.name}</div>
+      <div class="list-meta">${l.count} contacts · ${l.status}</div>
+    </div>
+    <i class="ti ti-dots-vertical" style="font-size:16px;color:var(--text4);"></i>
+  </div>
+`).join("");
+
+show("profile");
+</script>
+</body>
+</html>
